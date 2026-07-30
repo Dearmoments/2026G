@@ -1,0 +1,35 @@
+# STM32 / Keil generated outputs
+/STM32/Build/
+/STM32/MDK-ARM/stm32_FilterShell_2026GA/
+/STM32/MDK-ARM/*.uvoptx
+/STM32/MDK-ARM/*.uvguix.*
+/STM32/MDK-ARM/startup_stm32f407xx.lst
+/STM32/Build/*.log
+
+# Common embedded build artifacts
+*.axf
+*.hex
+*.map
+*.o
+*.d
+*.crf
+*.dep
+*.lnp
+*.htm
+
+# FPGA / Quartus generated outputs
+/FPGA/db/
+/FPGA/incremental_db/
+/FPGA/output_files_g/
+/FPGA/*.qws
+/FPGA/**/*.cdb
+/FPGA/**/*.hdb
+/FPGA/**/*.ddb
+/FPGA/**/*.rdb
+/FPGA/**/*.logdb
+/FPGA/**/*.ammdb
+/FPGA/**/*.kpt
+/FPGA/**/*.qmsg
+/FPGA/**/*.summary
+/FPGA/**/*.rpt
+/FPGA/**/*.bpm
