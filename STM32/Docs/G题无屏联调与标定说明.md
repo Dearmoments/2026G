@@ -1,6 +1,10 @@
 # G题无屏联调与标定说明
 
-最后更新：`2026-07-29 19:21:30 +08:00`
+最后更新：`2026-08-03 15:25:00 +08:00`
+
+> 本文保留 USART1 无屏联调和标定协议说明。USART2 串口屏已经接入，
+> 当前接线、控件和已完成的实机验收记录以
+> `G题串口屏接线与联调说明.md` 为准。
 
 ## 1. 当前目的
 
@@ -132,9 +136,9 @@ GSignalFlow_SetWaveformCycles(3U);
 App/Src/GMeasurementCalibration.c
 ```
 
-当前表已于2026-07-29完成整机实测并写入固件。测试使用High-Z信号源，
-每个频点均包含50、100、200、250mVpp四档单频正弦。每个标定点按以下
-公式和四档数据强制过原点最小二乘拟合：
+基础表已于2026-07-29完成整机实测。测试使用High-Z信号源，每个频点
+均包含50、100、200、250mVpp四档单频正弦。每个基础标定点按以下公式
+和四档数据强制过原点最小二乘拟合：
 
 ```text
 mv_per_code =
@@ -149,7 +153,7 @@ mv_per_code =
 
 不要用组合信号总`Upp`除以某一个谐波的`amplitude_codes`。
 
-实测结果：
+High-Z实测基础结果：
 
 | 频率 | `mv_per_code` | 最大四档拟合残差 | 平均频率误差 |
 |---:|---:|---:|---:|
@@ -161,24 +165,63 @@ mv_per_code =
 | 400kHz | 0.035773331 | 0.299mV | -3.06Hz |
 | 500kHz | 0.036831843 | 0.173mV | +5.39Hz |
 
-固件中的当前表为：
+比赛现场固定使用信号源的`50 ohm`负载设置，装置保持高阻输入。实测
+确认相同参数设置下，ADC/FPGA码值相对上述High-Z标定关系需要采用
+`0.5`换算。题目以信号源参数设置值作为标称值，因此 A 表保留原始
+基础系数，并统一乘固定系数：
 
 ```c
-static const GMeasurementCalibrationPoint s_CalibrationPoints[] =
+#define G_MEASUREMENT_SOURCE_SCALE 0.5f
+
+static const GMeasurementCalibrationPoint s_CalibrationPointsA[] =
 {
-    {  10000.0f, 0.035275259f },
-    {  50000.0f, 0.035068414f },
-    { 100000.0f, 0.034883149f },
-    { 200000.0f, 0.035057586f },
-    { 300000.0f, 0.035663438f },
-    { 400000.0f, 0.035773331f },
-    { 500000.0f, 0.036831843f }
+    {  10000.0f, 0.035275259f * G_MEASUREMENT_SOURCE_SCALE },
+    {  50000.0f, 0.035068414f * G_MEASUREMENT_SOURCE_SCALE },
+    { 100000.0f, 0.034883149f * G_MEASUREMENT_SOURCE_SCALE },
+    { 200000.0f, 0.035057586f * G_MEASUREMENT_SOURCE_SCALE },
+    { 300000.0f, 0.035663438f * G_MEASUREMENT_SOURCE_SCALE },
+    { 400000.0f, 0.035773331f * G_MEASUREMENT_SOURCE_SCALE },
+    { 500000.0f, 0.036831843f * G_MEASUREMENT_SOURCE_SCALE }
 };
 ```
 
+固件同时使用独立的 `s_CalibrationPointsB[]`，由串口屏 `cmd=4/5`
+选择 A/B。B 表来自2026-08-01第二台信号源整机实测，共22个频点，
+覆盖10 kHz～500 kHz；未列出的频率由相邻标定点线性插值。开机固定
+使用 A，选择状态只保存在 RAM 中。
+已有有效 FFT 结果时，切换后直接重新换算各分量、`Upp` 和真 `Urms`，
+不重新采集或执行 FFT。
+
+该换算会同步作用于各频谱分量、`Upp`、真`Urms`和干扰诊断幅值，不
+影响频率、相位及归一化波形。如果实验室继续使用High-Z负载设置运行
+比赛固件，显示值会约为原High-Z标称值的一半。
+
 频点之间由程序线性插值，范围外使用最近端点。更换模拟前端、增益、
-终端方式或ADC/FPGA缩放后，必须重新采集并生成整张表，不能继续使用
-当前系数。
+终端方式或ADC/FPGA缩放后，必须重新采集并生成整张基础表，不能仅调整
+当前固定系数。
+
+### 4.1 2026-07-31软件验证
+
+以下Host测试均使用GCC的`-Wall -Wextra -Werror`重新构建并通过：
+
+- HostMeasurement：A 表 7 个生产系数均为 High-Z 基础系数的 `0.5`，
+  B 表 22 个实测系数逐点正确，A/B 独立表切换和非法配置拒绝正确，
+  150kHz 插值正确，各分量、
+  `Upp`、真 `Urms` 和干扰幅值同步缩放；
+- HostSpectrum：10～500kHz频谱识别、无信号门限和非谐波干扰诊断；
+- HostHmi：1/3周期波形、参数/频谱显示、无信号清屏，以及 `cmd=4/5`
+  双标定按钮解析和分发；
+- HostFrequencyDisplay：即时显示、谐波映射和五点滚动中值。
+
+Keil主目标`stm32_FilterShell_2026GA`完整构建结果：
+
+```text
+0 Error(s), 0 Warning(s)
+Code=27390, RO-data=121390, RW-data=148, ZI-data=57324
+Flash=148928 bytes, RAM=57472 bytes
+```
+
+软件构建通过不代表50 ohm实机幅值已经验收，仍须按第5节完成现场测试。
 
 ## 5. 无屏阶段验收顺序
 
@@ -202,6 +245,10 @@ static const GMeasurementCalibrationPoint s_CalibrationPoints[] =
 | 参数与波形结果 | 各自在2秒内可用 |
 
 ## 6. 2026-07-29最终无屏实测结果
+
+本节记录的是应用`0.5`比赛换算前的High-Z测试基线。切换到比赛规定的
+`50 ohm`信号源设置后，生产固件应继续显示相同的信号源参数标称值；
+必须按第5节重新完成实机验收。
 
 ### 6.1 题目三分量组合
 

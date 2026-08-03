@@ -1,5 +1,6 @@
-# vsim -c tb_g_filter_precision -do "run -all; quit -f" 
-# Start time: 19:19:05 on Jul 29,2026
+# 2020.1
+# vsim -c work.tb_g_filter_precision -do "run -all; quit -f"
+# Start time: 11:47:22 on Jul 30,2026
 # Loading sv_std.std
 # Loading work.tb_g_filter_precision
 # Loading work.g_cic3_decimator
@@ -11,7 +12,7 @@
 # RTL_TONE f=100000Hz in_peak=2047 out_min=-31802 out_max=31802 out_vpp=63604 out_rms=22491.8578
 # RTL_TONE f=500000Hz in_peak=2047 out_min=-28570 out_max=28592 out_vpp=57162 out_rms=21235.4545
 # PASS: g_filter_precision
-# ** Note: $finish    : ../tb_g_filter_precision.sv(131)
+# ** Note: $finish : tb_g_filter_precision.sv(131)
 #    Time: 4609900 ns  Iteration: 1  Instance: /tb_g_filter_precision
-# End time: 19:19:08 on Jul 29,2026, Elapsed time: 0:00:03
+# End time: 11:47:25 on Jul 30,2026, Elapsed time: 0:00:03
 # Errors: 0, Warnings: 0

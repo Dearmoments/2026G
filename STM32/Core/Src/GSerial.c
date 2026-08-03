@@ -69,7 +69,7 @@ uint8_t GSerial_ReadByte(uint8_t *byte)
     return 1U;
 }
 
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+void GSerial_OnUartRxComplete(UART_HandleTypeDef *huart)
 {
     uint8_t next_write;
 
@@ -95,7 +95,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     GSerial_StartReceive();
 }
 
-void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+void GSerial_OnUartError(UART_HandleTypeDef *huart)
 {
     if (huart != &huart1)
     {

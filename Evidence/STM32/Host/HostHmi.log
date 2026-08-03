@@ -1,0 +1,12 @@
+COMMAND: gcc -std=c11 -Wall -Wextra -Werror -I<STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\Tests\HostHmi -I<STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Inc -I<STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\BSP\Inc <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\Tests\HostHmi\test_hmi_waveform.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Src\GHmiAdapter.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Src\GFrequencyDisplay.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\BSP\Src\HmiPanel.c -lm -o <STAGING_ROOT>\build\host\HostHmi.exe
+PASS 1-cycle atomically shows 413 points full-width from a rising zero crossing
+PASS 3-cycle atomically shows 413 points full-width from a rising zero crossing
+PASS t0..t8 mV mapping, mirrored spectrum and labels
+PASS centi-mV zero and uint32 maximum formatting
+PASS no-signal clears t0..t8 and s0
+PASS view and calibration button command frames
+PASS calibration buttons dispatch profiles A and B
+PASS waveform stays static until b0/b1 requests a snapshot
+PASS spectrum labels classify base, harmonic and component
+PASS spectrum stays static, refreshes on b2/recovery, and preserves centi-mV rounding
+RESULT: PASS

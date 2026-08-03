@@ -1,0 +1,3 @@
+Quartus Prime Shell
+Version 18.0.0 Build 614 04/24/2018 SJ Standard Edition
+Copyright (C) 2018  Intel Corporation. All rights reserved.

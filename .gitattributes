@@ -1,0 +1,2 @@
+# 最后更新：2026-08-03 15:25:00 +08:00
+*.HMI filter=lfs diff=lfs merge=lfs -text

@@ -26,6 +26,8 @@
 /* USER CODE BEGIN Includes */
 #include "GSerial.h"
 #include "GSignalFlow.h"
+#include "GHmiAdapter.h"
+#include "HmiPanel.h"
 
 /* USER CODE END Includes */
 
@@ -92,9 +94,14 @@ int main(void)
   MX_GPIO_Init();
   MX_SPI1_Init();
   MX_USART1_UART_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   GSerial_Init();
+  HmiPanel_Init(&huart2);
+  HAL_Delay(300U);
+  HmiPanel_ShowBoot();
   GSignalFlow_Init();
+  GHmiAdapter_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -104,6 +111,8 @@ int main(void)
     /* USER CODE END WHILE */
     /* USER CODE BEGIN 3 */
     GSignalFlow_Process();
+    GHmiAdapter_Process();
+    HmiPanel_ProcessTx();
     /* USER CODE END 3 */
   }
 }

@@ -1,0 +1,5 @@
+COMMAND: gcc -std=c11 -Wall -Wextra -Werror -I<STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Inc <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\Tests\HostFrequencyDisplay\test_frequency_display.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Src\GFrequencyDisplay.c -lm -o <STAGING_ROOT>\build\host\HostFrequencyDisplay.exe
+PASS immediate display and harmonic mapping
+PASS five-sample rolling median
+PASS reset, 10..500k bounds and <=250Hz error
+RESULT: PASS

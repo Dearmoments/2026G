@@ -24,6 +24,18 @@ typedef struct
     uint8_t point_count;
 } GMeasurementCalibration;
 
+/*
+ * 一次幅值查表的完整结果，供运行时诊断记录使用。
+ * 当频率落在表外或表只有一个点时，left_index/right_index相同。
+ */
+typedef struct
+{
+    uint8_t left_index;
+    uint8_t right_index;
+    float ratio;
+    float mv_per_code;
+} GMeasurementCalibrationLookup;
+
 typedef struct
 {
     uint8_t harmonic;
@@ -67,9 +79,15 @@ uint8_t GMeasurement_Convert(const SpectrumResult *spectrum,
                              const GMeasurementCalibration *calibration,
                              GMeasurementResult *measurement);
 
+/* 返回指定频率实际命中的标定点、插值比例和最终换算系数。 */
+uint8_t GMeasurement_GetCalibrationLookup(
+    const GMeasurementCalibration *calibration,
+    float frequency_hz,
+    GMeasurementCalibrationLookup *lookup);
+
 /*
- * 从 5 MSPS 波形帧中按基波相位对齐，生成固定 256 点的 1 周期或 3 周期
- * 屏幕无关波形数据。cycles 只接受 1 或 3。
+ * 从 5 MSPS 波形帧中按基波正向过零点对齐，生成固定 256 点的 1 周期
+ * 或 3 周期屏幕无关波形数据。cycles 只接受 1 或 3。
  */
 uint8_t GMeasurement_BuildWaveform(const int16_t *samples,
                                    uint16_t sample_count,

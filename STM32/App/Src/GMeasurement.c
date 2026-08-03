@@ -1,4 +1,5 @@
 #include "GMeasurement.h"
+#include "GMeasurementPhaseCalibration.h"
 
 #include <math.h>
 #include <stddef.h>
@@ -12,6 +13,12 @@ static uint8_t GMeasurement_ValidateCalibration(
 static float GMeasurement_GetMvPerCode(
     const GMeasurementCalibration *calibration,
     float frequency_hz);
+static void GMeasurement_GetUppPhases(
+    const GMeasurementResult *measurement,
+    float phase_rad[SPECTRUM_MAX_COMPONENTS]);
+#if G_MEASUREMENT_PHASE_COMPENSATION_ENABLE
+static float GMeasurement_WrapPhase(float phase_rad);
+#endif
 static int16_t GMeasurement_RoundToInt16(float value);
 
 uint8_t GMeasurement_Convert(const SpectrumResult *spectrum,
@@ -21,6 +28,7 @@ uint8_t GMeasurement_Convert(const SpectrumResult *spectrum,
     float sum_square = 0.0f;
     float minimum = 0.0f;
     float maximum = 0.0f;
+    float upp_phase_rad[SPECTRUM_MAX_COMPONENTS];
     uint16_t point;
     uint8_t component;
 
@@ -59,6 +67,7 @@ uint8_t GMeasurement_Convert(const SpectrumResult *spectrum,
     }
 
     measurement->urms_mv = sqrtf(0.5f * sum_square);
+    GMeasurement_GetUppPhases(measurement, upp_phase_rad);
 
     for (point = 0U; point < G_MEASUREMENT_RECONSTRUCT_POINTS; point++)
     {
@@ -77,7 +86,7 @@ uint8_t GMeasurement_Convert(const SpectrumResult *spectrum,
 
             value += item->amplitude_mv *
                      cosf((float)item->harmonic * base_phase +
-                          item->phase_rad);
+                          upp_phase_rad[component]);
         }
 
         if (point == 0U)
@@ -205,9 +214,11 @@ uint8_t GMeasurement_BuildWaveform(const int16_t *samples,
     /*
      * x[n] ~= A*cos(omega*n + phase)。
      * 对 cos/sin 的投影分别约为 A*cos(phase) 与 -A*sin(phase)。
+     * 从基波正向过零点开始显示，使波形方向与信号发生器一致。
      */
     phase = atan2f(-sine_sum, cosine_sum);
-    start_sample = -phase / omega;
+    start_sample =
+        (-(0.25f * G_MEASUREMENT_TWO_PI) - phase) / omega;
     while (start_sample < 0.0f)
     {
         start_sample += period_samples;
@@ -297,12 +308,44 @@ static float GMeasurement_GetMvPerCode(
     const GMeasurementCalibration *calibration,
     float frequency_hz)
 {
+    GMeasurementCalibrationLookup lookup;
+
+    if (GMeasurement_GetCalibrationLookup(calibration,
+                                           frequency_hz,
+                                           &lookup) == 0U)
+    {
+        return 0.0f;
+    }
+
+    return lookup.mv_per_code;
+}
+
+uint8_t GMeasurement_GetCalibrationLookup(
+    const GMeasurementCalibration *calibration,
+    float frequency_hz,
+    GMeasurementCalibrationLookup *lookup)
+{
     uint8_t index;
+
+    if ((lookup == NULL) ||
+        (GMeasurement_ValidateCalibration(calibration) == 0U) ||
+        !(frequency_hz >= 0.0f))
+    {
+        if (lookup != NULL)
+        {
+            memset(lookup, 0, sizeof(*lookup));
+        }
+        return 0U;
+    }
 
     if ((calibration->point_count == 1U) ||
         (frequency_hz <= calibration->points[0].frequency_hz))
     {
-        return calibration->points[0].mv_per_code;
+        lookup->left_index = 0U;
+        lookup->right_index = 0U;
+        lookup->ratio = 0.0f;
+        lookup->mv_per_code = calibration->points[0].mv_per_code;
+        return 1U;
     }
 
     for (index = 1U; index < calibration->point_count; index++)
@@ -314,17 +357,104 @@ static float GMeasurement_GetMvPerCode(
 
         if (frequency_hz <= right->frequency_hz)
         {
-            float ratio =
+            lookup->left_index = (uint8_t)(index - 1U);
+            lookup->right_index = index;
+            lookup->ratio =
                 (frequency_hz - left->frequency_hz) /
                 (right->frequency_hz - left->frequency_hz);
-
-            return left->mv_per_code +
-                   ratio * (right->mv_per_code - left->mv_per_code);
+            lookup->mv_per_code =
+                left->mv_per_code +
+                lookup->ratio * (right->mv_per_code - left->mv_per_code);
+            return 1U;
         }
     }
 
-    return calibration->points[calibration->point_count - 1U].mv_per_code;
+    lookup->left_index = (uint8_t)(calibration->point_count - 1U);
+    lookup->right_index = lookup->left_index;
+    lookup->ratio = 0.0f;
+    lookup->mv_per_code =
+        calibration->points[calibration->point_count - 1U].mv_per_code;
+    return 1U;
 }
+
+static void GMeasurement_GetUppPhases(
+    const GMeasurementResult *measurement,
+    float phase_rad[SPECTRUM_MAX_COMPONENTS])
+{
+    uint8_t component;
+
+    for (component = 0U;
+         component < measurement->component_count;
+         component++)
+    {
+        phase_rad[component] = measurement->components[component].phase_rad;
+    }
+
+#if G_MEASUREMENT_PHASE_COMPENSATION_ENABLE
+    {
+        float corrected_phase_rad[SPECTRUM_MAX_COMPONENTS];
+        float fundamental_system_phase;
+
+        if (!(measurement->fundamental_hz > 0.0f) ||
+            (GMeasurementPhaseCalibration_GetPhaseRad(
+                measurement->fundamental_hz,
+                &fundamental_system_phase) == 0U))
+        {
+            return;
+        }
+
+        for (component = 0U;
+             component < measurement->component_count;
+             component++)
+        {
+            const GMeasurementComponent *item =
+                &measurement->components[component];
+            float component_system_phase;
+            float relative_phase_error;
+
+            if ((item->harmonic == 0U) ||
+                !(item->frequency_hz > 0.0f) ||
+                (GMeasurementPhaseCalibration_GetPhaseRad(
+                     item->frequency_hz,
+                     &component_system_phase) == 0U))
+            {
+                return;
+            }
+
+            relative_phase_error =
+                component_system_phase -
+                (float)item->harmonic * fundamental_system_phase;
+            corrected_phase_rad[component] =
+                GMeasurement_WrapPhase(item->phase_rad -
+                                       relative_phase_error);
+        }
+
+        for (component = 0U;
+             component < measurement->component_count;
+             component++)
+        {
+            phase_rad[component] = corrected_phase_rad[component];
+        }
+    }
+#endif
+}
+
+#if G_MEASUREMENT_PHASE_COMPENSATION_ENABLE
+static float GMeasurement_WrapPhase(float phase_rad)
+{
+    const float pi = 0.5f * G_MEASUREMENT_TWO_PI;
+
+    while (phase_rad > pi)
+    {
+        phase_rad -= G_MEASUREMENT_TWO_PI;
+    }
+    while (phase_rad < -pi)
+    {
+        phase_rad += G_MEASUREMENT_TWO_PI;
+    }
+    return phase_rad;
+}
+#endif
 
 static int16_t GMeasurement_RoundToInt16(float value)
 {

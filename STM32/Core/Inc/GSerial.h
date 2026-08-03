@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 #include <stdint.h>
+#include "stm32f4xx_hal.h"
 
 /*
  * 初始化G题串口适配层并启动单字节中断接收。
@@ -20,6 +21,10 @@ uint8_t GSerial_Transmit(const uint8_t *data,
 
 /* 从中断接收队列取出一个字节；有数据返回1，否则返回0。 */
 uint8_t GSerial_ReadByte(uint8_t *byte);
+
+/* 由Core层唯一HAL UART回调分发器调用。 */
+void GSerial_OnUartRxComplete(UART_HandleTypeDef *huart);
+void GSerial_OnUartError(UART_HandleTypeDef *huart);
 
 #ifdef __cplusplus
 }

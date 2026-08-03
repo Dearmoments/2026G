@@ -1,0 +1,11 @@
+Model Technology ModelSim - Intel FPGA Edition vlog 2020.1 Compiler 2020.02 Feb 28 2020
+Start time: 15:06:02 on Aug 03,2026
+vlog -sv <STAGING_ROOT>\fpga-source\FPGA_ADDA\ADC_DAC_v4\src\g_cic3_decimator.v <STAGING_ROOT>\fpga-source\FPGA_ADDA\ADC_DAC_v4\src\g_sos3_lowpass.v <STAGING_ROOT>\fpga-source\FPGA_ADDA\ADC_DAC_v4\Tests\RTL\tb_g_filter_precision.sv
+-- Compiling module g_cic3_decimator
+-- Compiling module g_sos3_lowpass
+-- Compiling module tb_g_filter_precision
+
+Top level modules:
+	tb_g_filter_precision
+End time: 15:06:03 on Aug 03,2026, Elapsed time: 0:00:01
+Errors: 0, Warnings: 0

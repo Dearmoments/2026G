@@ -405,6 +405,11 @@
               <FilePath>../Core/Src/GSerial.c</FilePath>
             </File>
             <File>
+              <FileName>UartCallbacks.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/UartCallbacks.c</FilePath>
+            </File>
+            <File>
               <FileName>gpio.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/gpio.c</FilePath>
@@ -631,6 +636,11 @@
               <FileType>1</FileType>
               <FilePath>../BSP/Src/FpgaLink.c</FilePath>
             </File>
+            <File>
+              <FileName>HmiPanel.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../BSP/Src/HmiPanel.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -640,6 +650,16 @@
               <FileName>GSignalFlow.c</FileName>
               <FileType>1</FileType>
               <FilePath>../App/Src/GSignalFlow.c</FilePath>
+            </File>
+            <File>
+              <FileName>GHmiAdapter.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../App/Src/GHmiAdapter.c</FilePath>
+            </File>
+            <File>
+              <FileName>GFrequencyDisplay.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../App/Src/GFrequencyDisplay.c</FilePath>
             </File>
             <File>
               <FileName>SpectrumAnalyzer.c</FileName>
@@ -655,6 +675,11 @@
               <FileName>GMeasurementCalibration.c</FileName>
               <FileType>1</FileType>
               <FilePath>../App/Src/GMeasurementCalibration.c</FilePath>
+            </File>
+            <File>
+              <FileName>GMeasurementPhaseCalibration.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../App/Src/GMeasurementPhaseCalibration.c</FilePath>
             </File>
           </Files>
         </Group>

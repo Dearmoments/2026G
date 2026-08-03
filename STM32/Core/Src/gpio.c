@@ -42,11 +42,16 @@ void MX_GPIO_Init(void)
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOA_CLK_ENABLE();
 
-  /* FPGA片选在配置输出模式前先置高，避免上电产生误选中脉冲。 */
-  HAL_GPIO_WritePin(FPGA_CS_GPIO_Port, FPGA_CS_Pin, GPIO_PIN_SET);
+  /*
+   * PA1保持高电平，确保板上仍物理连接的DAC7811处于未选中状态；
+   * FPGA片选也在配置输出模式前先置高，避免上电产生误选中脉冲。
+   */
+  HAL_GPIO_WritePin(GPIOA,
+                    DAC7811_SYNC_SAFE_Pin | FPGA_CS_Pin,
+                    GPIO_PIN_SET);
 
-  /*Configure GPIO pin : FPGA_CS_Pin */
-  GPIO_InitStruct.Pin = FPGA_CS_Pin;
+  /*Configure GPIO pins : DAC7811_SYNC_SAFE_Pin FPGA_CS_Pin */
+  GPIO_InitStruct.Pin = DAC7811_SYNC_SAFE_Pin | FPGA_CS_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;

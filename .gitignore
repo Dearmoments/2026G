@@ -1,7 +1,6 @@
 # STM32 / Keil generated outputs
 /STM32/Build/
 /STM32/MDK-ARM/stm32_FilterShell_2026GA/
-/STM32/MDK-ARM/*.uvoptx
 /STM32/MDK-ARM/*.uvguix.*
 /STM32/MDK-ARM/startup_stm32f407xx.lst
 /STM32/Build/*.log
@@ -16,6 +15,12 @@
 *.dep
 *.lnp
 *.htm
+*.sof
+*.tft
+
+# Local release assembly output
+/.release-work/
+/dist/
 
 # FPGA / Quartus generated outputs
 /FPGA/db/

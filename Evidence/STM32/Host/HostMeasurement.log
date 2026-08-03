@@ -1,0 +1,14 @@
+COMMAND: gcc -std=c11 -Wall -Wextra -Werror -I<STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Inc -I<STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\Tests\HostSpectrum\cmsis_stub <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\Tests\HostMeasurement\test_g_measurement.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Src\GMeasurement.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Src\GMeasurementCalibration.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Src\GMeasurementPhaseCalibration.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\App\Src\SpectrumAnalyzer.c <STAGING_ROOT>\stm32-source\stm32\code\stm32_FilterShell_2026GA\Tests\HostSpectrum\cmsis_stub\cmsis_fft_stub.c -lm -o <STAGING_ROOT>\build\host\HostMeasurement.exe
+PASS calibrated measurement conversion
+PASS phase calibration grid/interpolation/bounds
+PASS ua-zero            upp=112.590 rms=40.774
+PASS ua-time-shift      upp=112.590 rms=40.774
+PASS ub-zero            upp=118.897 rms=35.000
+PASS ub-relative        upp=119.000 rms=35.000
+PASS phase compensation frame fallback
+PASS missing calibration rejected
+PASS production 7-point 50-ohm scale and interpolation
+PASS independent 7/30-point profiles and lookup diagnostics
+PASS 1/3-cycle rising-zero alignment error=0.01303
+PASS end-to-end absolute limits f0err=3.39Hz h1err=0.015mV h5err=0.152mV rmserr=0.048mV upperr=0.337mV
+RESULT: PASS

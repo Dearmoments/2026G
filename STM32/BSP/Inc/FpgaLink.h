@@ -12,7 +12,7 @@
  * 分层说明：
  * - Core 层负责 CubeMX 生成的 SPI1/GPIO 初始化。
  * - FpgaLink 层负责 FPGA_CS 拉低/拉高和 32 bit 事务封装。
- * - GSignalFlow 层负责决定何时读取 FPGA ID、启动采集和读取样本。
+ * - FilterApp 层负责决定什么时候读取 FPGA ID 或后续下发业务命令。
  */
 
 #ifdef __cplusplus
